@@ -63,6 +63,41 @@ function asArray(value) {
   return Array.isArray(value) ? value : [value];
 }
 
+function firstRecord(value) {
+  return asArray(value).find((item) => item && typeof item === 'object') || null;
+}
+
+const STATS_CACHE_KEY = 'weeklyStatsCache';
+let lastGoodStats = null;
+
+function saveStatsCache(stats) {
+  try {
+    sessionStorage.setItem(STATS_CACHE_KEY, JSON.stringify(stats));
+  } catch (error) {
+    // almacenamiento no disponible; se sigue en memoria
+  }
+}
+
+function loadStatsCache() {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(STATS_CACHE_KEY) || 'null');
+    return cached && (cached.recentTrack || cached.artists?.length) ? cached : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function renderStats(stats) {
+  renderNowPlaying(stats.recentTrack || null);
+  renderRankedList('weeklyTopArtists', stats.artists || [], artistItemHtml);
+}
+
+function renderUnavailableState() {
+  const nowPlaying = getElement('weeklyNowPlaying');
+  if (nowPlaying) nowPlaying.innerHTML = '<p class="weekly-empty">Reproductor en pausa.</p>';
+  setFallback('weeklyTopArtists', 'Sin datos esta semana.');
+}
+
 function bestImage(images) {
   if (!Array.isArray(images)) return '';
   for (const size of ['mega', 'extralarge', 'large', 'medium', 'small']) {
@@ -95,7 +130,7 @@ function renderNowPlaying(track) {
   if (!container) return;
 
   if (!track) {
-    container.innerHTML = '<p class="weekly-empty">Sin reproducciones recientes.</p>';
+    container.innerHTML = '<p class="weekly-empty">Reproductor en pausa.</p>';
     return;
   }
 
@@ -201,16 +236,24 @@ async function loadWeeklyStats() {
       fetchLastfm('user.gettopartists', { period: LIST_PERIOD, limit: LIST_LIMIT })
     ]);
 
-    const recentTrack = asArray(recent?.recenttracks?.track)[0] || null;
-    renderNowPlaying(recentTrack);
+    const recentTrack = firstRecord(recent?.recenttracks?.track);
+    const rawArtists = asArray(topArtists?.topartists?.artist)
+      .filter((artist) => artist && typeof artist === 'object' && artist.name)
+      .slice(0, LIST_LIMIT);
 
-    const artists = await enrichArtistImages(asArray(topArtists?.topartists?.artist).slice(0, LIST_LIMIT));
-    renderRankedList('weeklyTopArtists', artists, artistItemHtml);
+    const artists = await enrichArtistImages(rawArtists);
+
+    lastGoodStats = { recentTrack, artists };
+    saveStatsCache(lastGoodStats);
+    renderStats(lastGoodStats);
   } catch (error) {
     console.warn('Estadísticas de Last.fm no disponibles:', error);
-    const nowPlaying = getElement('weeklyNowPlaying');
-    if (nowPlaying) nowPlaying.innerHTML = '<p class="weekly-empty">Sin datos recientes.</p>';
-    setFallback('weeklyTopArtists', 'Sin datos esta semana.');
+    const cached = lastGoodStats || loadStatsCache();
+    if (cached) {
+      renderStats(cached);
+    } else {
+      renderUnavailableState();
+    }
   }
 }
 
