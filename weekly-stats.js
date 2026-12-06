@@ -4,6 +4,9 @@ const LASTFM_API_KEY = "27093a8f646a5cb5eee222957c70e33c";
 const LASTFM_ENDPOINT = 'https://ws.audioscrobbler.com/2.0/';
 const LIST_PERIOD = '7day';
 const LIST_LIMIT = 3;
+const FETCH_TIMEOUT_MS = 8000;
+const RETRY_DELAY_MS = 2000;
+const MAX_RETRIES = 1;
 
 function getElement(id) {
   return document.getElementById(id);
@@ -19,6 +22,10 @@ function escapeHtml(value) {
   }[character]));
 }
 
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function fetchLastfm(method, params = {}) {
   const query = new URLSearchParams({
     method,
@@ -27,11 +34,28 @@ async function fetchLastfm(method, params = {}) {
     format: 'json',
     ...params
   });
-  const response = await fetch(`${LASTFM_ENDPOINT}?${query.toString()}`);
-  if (!response.ok) throw new Error(`Last.fm respondió ${response.status}`);
-  const data = await response.json();
-  if (data.error) throw new Error(data.message || 'Error de Last.fm');
-  return data;
+  const url = `${LASTFM_ENDPOINT}?${query.toString()}`;
+
+  let lastError;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error(`Last.fm respondió ${response.status}`);
+      const data = await response.json().catch(() => {
+        throw new Error('Last.fm devolvió una respuesta inválida');
+      });
+      if (data.error) throw new Error(data.message || 'Error de Last.fm');
+      return data;
+    } catch (error) {
+      lastError = error;
+      if (attempt < MAX_RETRIES) await delay(RETRY_DELAY_MS);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+  throw lastError;
 }
 
 function asArray(value) {
@@ -183,10 +207,10 @@ async function loadWeeklyStats() {
     const artists = await enrichArtistImages(asArray(topArtists?.topartists?.artist).slice(0, LIST_LIMIT));
     renderRankedList('weeklyTopArtists', artists, artistItemHtml);
   } catch (error) {
-    console.error('Error cargando estadísticas de Last.fm:', error);
+    console.warn('Estadísticas de Last.fm no disponibles:', error);
     const nowPlaying = getElement('weeklyNowPlaying');
-    if (nowPlaying) nowPlaying.innerHTML = '<p class="weekly-empty">No se pudieron cargar las estadísticas.</p>';
-    setFallback('weeklyTopArtists', 'No se pudieron cargar los artistas.');
+    if (nowPlaying) nowPlaying.innerHTML = '<p class="weekly-empty">Sin datos recientes.</p>';
+    setFallback('weeklyTopArtists', 'Sin datos esta semana.');
   }
 }
 
