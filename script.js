@@ -10,7 +10,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const downloadBtn = document.getElementById('downloadBtn');
   const closeModal = document.getElementById('closeModal');
 
+  const viewLanding = document.getElementById('viewLanding');
+  const viewDescubrir = document.getElementById('viewDescubrir');
+  const viewExplorar = document.getElementById('viewExplorar');
+  const openDescubrir = document.getElementById('openDescubrir');
+  const openExplorar = document.getElementById('openExplorar');
+  const backFromDescubrir = document.getElementById('backFromDescubrir');
+  const backFromExplorar = document.getElementById('backFromExplorar');
+  const discoverWall = document.getElementById('discoverWall');
+  const categoryTabs = document.getElementById('categoryTabs');
+
+  const CATEGORY_ORDER = [
+    'Rock Nacional / Argentino',
+    'Indie / Dream Pop / Lo-Fi',
+    'Punk / Grunge / Rock Alt',
+    'Post-Punk / New Wave / Clásicos',
+    'Chill / Ambient / VGM',
+    'Otros / Variados'
+  ];
+
   let groupedAlbums = [];
+  let activeCategory = 'all';
+  let explorarInitialized = false;
+  let descubrirInitialized = false;
   let previewAudio = null;
   let activePreviewButton = null;
 
@@ -75,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
           uriAlbum: item.uriAlbum,
           fecha: item.fecha,
           agregadoEn: item.agregadoEn,
+          categorias: new Set(item.categoria ? [item.categoria] : []),
           canciones: [track]
         });
         return;
@@ -82,6 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const existing = albums.get(key);
       if (!existing.canciones.some((song) => song.titulo === track.titulo)) existing.canciones.push(track);
+      if (item.categoria) existing.categorias.add(item.categoria);
       if ((existing.portada === 'N/A' || !existing.portada) && item.portada !== 'N/A') existing.portada = item.portada;
       if (!existing.uriAlbum && item.uriAlbum) existing.uriAlbum = item.uriAlbum;
       if (item.agregadoEn && (!existing.agregadoEn || item.agregadoEn > existing.agregadoEn)) existing.agregadoEn = item.agregadoEn;
@@ -89,28 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return Array.from(albums.values()).map((album) => ({ ...album, canciones: album.canciones.sort(compareTracks) }));
   }
 
-  function previewButtonHtml(track) {
-    if (!track.previewUrl) return '';
-    return `<button class="preview-btn" type="button" data-preview-url="${escapeHtml(track.previewUrl)}" aria-label="Reproducir vista previa de ${escapeHtml(track.titulo)}" title="Escuchar vista previa"><i class="fa-solid fa-play"></i></button>`;
-  }
-
-  function trackHtml(track) {
-    const trackUrl = getSpotifyUrl(track.uriCancion, 'track');
-    const title = escapeHtml(track.titulo);
-    const titleHtml = trackUrl
-      ? `<a href="${escapeHtml(trackUrl)}" target="_blank" rel="noopener" class="track-link" title="Abrir en Spotify">${title}</a>`
-      : `<span class="track-title">${title}</span>`;
-    const popularity = Number.isFinite(track.popularidad)
-      ? `<span class="track-popularity" title="Popularidad en Spotify"><i class="fa-solid fa-fire"></i> ${track.popularidad}</span>`
-      : '';
-    const explicit = track.esExplicita ? '<span class="explicit-tag" title="Contenido explícito">E</span>' : '';
-    return `<li class="track-item">
-      <span class="track-position">${trackPosition(track)}</span>
-      <div class="track-main">${titleHtml}<span class="track-details">${explicit}${popularity}</span></div>
-      <span class="track-duration">${formatDuration(track.duracionMs)}</span>
-      ${previewButtonHtml(track)}
-    </li>`;
-  }
+  // ---------- Preview de audio ----------
 
   function setPreviewButtonState(button, isPlaying) {
     button.classList.toggle('is-playing', isPlaying);
@@ -149,6 +152,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }).catch(stopPreview);
   }
 
+  // ---------- Modo EXPLORAR ----------
+
+  function previewButtonHtml(track) {
+    if (!track.previewUrl) return '';
+    return `<button class="preview-btn" type="button" data-preview-url="${escapeHtml(track.previewUrl)}" aria-label="Reproducir vista previa de ${escapeHtml(track.titulo)}" title="Escuchar vista previa"><i class="fa-solid fa-play"></i></button>`;
+  }
+
+  function trackHtml(track) {
+    const trackUrl = getSpotifyUrl(track.uriCancion, 'track');
+    const title = escapeHtml(track.titulo);
+    const titleHtml = trackUrl
+      ? `<a href="${escapeHtml(trackUrl)}" target="_blank" rel="noopener" class="track-link" title="Abrir en Spotify">${title}</a>`
+      : `<span class="track-title">${title}</span>`;
+    const popularity = Number.isFinite(track.popularidad)
+      ? `<span class="track-popularity" title="Popularidad en Spotify"><i class="fa-solid fa-fire"></i> ${track.popularidad}</span>`
+      : '';
+    const explicit = track.esExplicita ? '<span class="explicit-tag" title="Contenido explícito">E</span>' : '';
+    return `<li class="track-item">
+      <span class="track-position">${trackPosition(track)}</span>
+      <div class="track-main">${titleHtml}<span class="track-details">${explicit}${popularity}</span></div>
+      <span class="track-duration">${formatDuration(track.duracionMs)}</span>
+      ${previewButtonHtml(track)}
+    </li>`;
+  }
+
+  function coverSrc(album) {
+    return album.portada && album.portada !== 'N/A'
+      ? album.portada
+      : 'https://via.placeholder.com/300/180f28/a395c4?text=Sin+Portada';
+  }
+
   function renderAlbums(albums) {
     stopPreview();
     albumsGrid.innerHTML = '';
@@ -166,16 +200,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const artistLink = artistUrl
         ? `<a href="${escapeHtml(artistUrl)}" target="_blank" rel="noopener" class="spotify-artist-link"><i class="fa-brands fa-spotify"></i> Perfil</a>`
         : '';
-      const coverSrc = album.portada && album.portada !== 'N/A'
-        ? album.portada
-        : 'https://via.placeholder.com/300/180f28/a395c4?text=Sin+Portada';
+      const src = coverSrc(album);
       const albumLink = albumUrl
         ? `<a href="${escapeHtml(albumUrl)}" target="_blank" rel="noopener" class="action-btn spotify-action"><i class="fa-brands fa-spotify"></i> Abrir álbum</a>`
         : '';
 
       card.innerHTML = `
         <div class="cover-wrapper">
-          <img src="${escapeHtml(coverSrc)}" alt="Portada de ${escapeHtml(album.album)}" loading="lazy">
+          <img src="${escapeHtml(src)}" alt="Portada de ${escapeHtml(album.album)}" loading="lazy">
           <div class="cover-overlay"><button class="view-btn" type="button"><i class="fa-solid fa-expand"></i> Ver portada</button></div>
         </div>
         <div class="album-content">
@@ -184,15 +216,155 @@ document.addEventListener('DOMContentLoaded', () => {
           <ul class="track-list">${album.canciones.map(trackHtml).join('')}</ul>
           <div class="album-actions">
             ${albumLink}
-            <a href="${escapeHtml(coverSrc)}" target="_blank" rel="noopener" download class="action-btn secondary-action"><i class="fa-solid fa-download"></i> Portada</a>
+            <a href="${escapeHtml(src)}" target="_blank" rel="noopener" download class="action-btn secondary-action"><i class="fa-solid fa-download"></i> Portada</a>
           </div>
         </div>`;
 
-      card.querySelector('.cover-wrapper').addEventListener('click', () => openModal(coverSrc, album.album, album.artista));
+      card.querySelector('.cover-wrapper').addEventListener('click', () => openModal(src, album.album, album.artista));
       card.querySelectorAll('.preview-btn').forEach((button) => button.addEventListener('click', () => togglePreview(button)));
       albumsGrid.appendChild(card);
     });
   }
+
+  function buildCategoryTabs() {
+    const counts = new Map();
+    groupedAlbums.forEach((album) => {
+      album.categorias.forEach((categoria) => {
+        counts.set(categoria, (counts.get(categoria) || 0) + 1);
+      });
+    });
+
+    const ordered = [...CATEGORY_ORDER, ...[...counts.keys()].filter((c) => !CATEGORY_ORDER.includes(c)).sort()];
+    const total = groupedAlbums.length;
+
+    const tabs = [{ id: 'all', label: 'Todos', count: total }].concat(
+      ordered.filter((c) => counts.has(c)).map((c) => ({ id: c, label: c, count: counts.get(c) }))
+    );
+
+    categoryTabs.innerHTML = '';
+    tabs.forEach((tab) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cat-tab';
+      button.setAttribute('role', 'tab');
+      button.dataset.category = tab.id;
+      button.innerHTML = `${escapeHtml(tab.label)} <span class="cat-tab-count">${tab.count}</span>`;
+      if (tab.id === activeCategory) button.classList.add('is-active');
+      button.addEventListener('click', () => {
+        activeCategory = tab.id;
+        categoryTabs.querySelectorAll('.cat-tab').forEach((el) => el.classList.toggle('is-active', el === button));
+        applyFilters();
+      });
+      categoryTabs.appendChild(button);
+    });
+  }
+
+  function applyFilters() {
+    const term = searchInput.value.toLowerCase().trim();
+    clearSearch.style.display = term ? 'block' : 'none';
+
+    const filtered = groupedAlbums.filter((album) => {
+      const matchesCategory = activeCategory === 'all' || album.categorias.has(activeCategory);
+      if (!matchesCategory) return false;
+      if (!term) return true;
+      return album.artista.toLowerCase().includes(term)
+        || album.album.toLowerCase().includes(term)
+        || album.canciones.some((song) => song.titulo.toLowerCase().includes(term));
+    });
+    renderAlbums(filtered);
+  }
+
+  function initExplorar() {
+    if (explorarInitialized) return;
+    explorarInitialized = true;
+    buildCategoryTabs();
+    applyFilters();
+  }
+
+  // ---------- Modo DESCUBRIR ----------
+
+  function shuffle(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function discoverTileHtml(album) {
+    const firstTrack = album.canciones.find((song) => song.previewUrl) || album.canciones[0];
+    const albumUrl = getSpotifyUrl(album.uriAlbum, 'album');
+    const trackUrl = firstTrack ? getSpotifyUrl(firstTrack.uriCancion, 'track') : null;
+    const spotifyHref = albumUrl || trackUrl;
+    const previewBtn = firstTrack && firstTrack.previewUrl
+      ? `<button class="preview-btn discover-play" type="button" data-preview-url="${escapeHtml(firstTrack.previewUrl)}" aria-label="Previsualizar ${escapeHtml(firstTrack.titulo)}"><i class="fa-solid fa-play"></i></button>`
+      : '';
+    const spotifyLink = spotifyHref
+      ? `<a class="discover-spotify" href="${escapeHtml(spotifyHref)}" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><i class="fa-brands fa-spotify"></i></a>`
+      : '';
+
+    return `
+      <img class="discover-cover" src="${escapeHtml(coverSrc(album))}" alt="Portada de ${escapeHtml(album.album)}" loading="lazy">
+      <div class="discover-info">
+        <strong class="discover-title">${escapeHtml(firstTrack ? firstTrack.titulo : album.album)}</strong>
+        <span class="discover-sub">${escapeHtml(album.artista)} · ${escapeHtml(album.album)}</span>
+        <span class="discover-cat">${escapeHtml([...album.categorias][0] || '')}</span>
+        <div class="discover-actions">
+          ${previewBtn}
+          ${spotifyLink}
+        </div>
+      </div>`;
+  }
+
+  function initDescubrir() {
+    if (descubrirInitialized) return;
+    descubrirInitialized = true;
+
+    const tiles = shuffle(groupedAlbums);
+    discoverWall.innerHTML = tiles.map((album) => {
+      const tile = document.createElement('article');
+      tile.className = 'discover-tile';
+      tile.innerHTML = discoverTileHtml(album);
+      return tile.outerHTML;
+    }).join('');
+
+    // Delegación: preview y links dentro del muro
+    discoverWall.addEventListener('click', (event) => {
+      const playButton = event.target.closest('.discover-play');
+      if (playButton) {
+        event.preventDefault();
+        togglePreview(playButton);
+      }
+    });
+
+    // Tile activo = el más centrado en el viewport del muro
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            discoverWall.querySelectorAll('.discover-tile.is-active').forEach((el) => el.classList.remove('is-active'));
+            entry.target.classList.add('is-active');
+          }
+        });
+      }, { root: discoverWall, threshold: 0.6 });
+      discoverWall.querySelectorAll('.discover-tile').forEach((tile) => observer.observe(tile));
+    }
+  }
+
+  // ---------- Navegación entre vistas ----------
+
+  function showView(view) {
+    [viewLanding, viewDescubrir, viewExplorar].forEach((el) => { el.hidden = el !== view; });
+    window.scrollTo({ top: 0 });
+  }
+
+  openDescubrir.addEventListener('click', () => { initDescubrir(); showView(viewDescubrir); });
+  openExplorar.addEventListener('click', () => { initExplorar(); showView(viewExplorar); });
+  backFromDescubrir.addEventListener('click', () => showView(viewLanding));
+  backFromExplorar.addEventListener('click', () => showView(viewLanding));
+
+  // ---------- Modal / búsqueda ----------
 
   function openModal(source, title, artist) {
     modalImg.src = source;
@@ -205,26 +377,14 @@ document.addEventListener('DOMContentLoaded', () => {
   closeModal.addEventListener('click', () => { modal.style.display = 'none'; });
   window.addEventListener('click', (event) => { if (event.target === modal) modal.style.display = 'none'; });
 
-  function filterAlbums(searchTerm) {
-    const term = searchTerm.toLowerCase().trim();
-    clearSearch.style.display = term ? 'block' : 'none';
-    const filteredAlbums = term
-      ? groupedAlbums.filter((album) => album.artista.toLowerCase().includes(term)
-        || album.album.toLowerCase().includes(term)
-        || album.canciones.some((song) => song.titulo.toLowerCase().includes(term)))
-      : groupedAlbums;
-    renderAlbums(filteredAlbums);
-  }
-
-  searchInput.addEventListener('input', (event) => filterAlbums(event.target.value));
+  searchInput.addEventListener('input', applyFilters);
   clearSearch.addEventListener('click', () => {
     searchInput.value = '';
-    filterAlbums('');
+    applyFilters();
   });
 
   if (typeof cancionesData !== 'undefined') {
     groupedAlbums = processData(cancionesData);
-    renderAlbums(groupedAlbums);
   } else {
     resultsCount.textContent = 'Error: no se encontró la colección musical.';
   }

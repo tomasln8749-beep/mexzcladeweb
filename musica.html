@@ -28,11 +28,54 @@
   </header>
 
   <main class="section page-main">
-    <section class="music-section">
+    <!-- Vista principal: selector de modo -->
+    <section class="music-section" id="viewLanding">
       <div class="section-header">
         <h1>Colección Musical</h1>
-        <p>Explorá artistas, álbumes y canciones; escuchá previews y abrí tus favoritos en Spotify.</p>
+        <p>Elegí cómo explorar la colección: un muro infinito de tapas o el archivo ordenado por categoría.</p>
       </div>
+      <div class="mode-grid">
+        <button type="button" class="section-card mode-card" id="openDescubrir">
+          <span class="section-card-icon"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i></span>
+          <span class="mode-card-body">
+            <strong>DESCUBRIR</strong>
+            <small>Muro infinito de tapas con previews al vuelo</small>
+          </span>
+          <i class="fa-solid fa-arrow-right section-card-arrow" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="section-card mode-card" id="openExplorar">
+          <span class="section-card-icon"><i class="fa-solid fa-folder-tree" aria-hidden="true"></i></span>
+          <span class="mode-card-body">
+            <strong>EXPLORAR POR CATEGORÍA</strong>
+            <small>Rock Nacional, Indie, Punk, Post-Punk y más</small>
+          </span>
+          <i class="fa-solid fa-arrow-right section-card-arrow" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Modo DESCUBRIR: muro de tapas reactivo -->
+    <section class="music-section" id="viewDescubrir" hidden>
+      <div class="section-header music-subheader">
+        <button type="button" class="mode-back" id="backFromDescubrir">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver
+        </button>
+        <h1>Descubrir</h1>
+        <p>Deslizá el muro — la tapa centrada muestra los detalles, preview y link a Spotify.</p>
+      </div>
+      <div id="discoverWall" class="discover-wall"></div>
+    </section>
+
+    <!-- Modo EXPLORAR: buscador + categorías + álbumes -->
+    <section class="music-section" id="viewExplorar" hidden>
+      <div class="section-header music-subheader">
+        <button type="button" class="mode-back" id="backFromExplorar">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver
+        </button>
+        <h1>Explorar</h1>
+      </div>
+
+      <div id="categoryTabs" class="cat-tabs" role="tablist" aria-label="Categorías"></div>
 
       <div class="search-container">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
@@ -68,6 +111,5 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="public-feed.js"></script>
-  <script src="player.js"></script>
 </body>
 </html>
