@@ -57,13 +57,28 @@
     <!-- Modo DESCUBRIR: muro de tapas reactivo -->
     <section class="music-section" id="viewDescubrir" hidden>
       <div class="section-header music-subheader">
-        <button type="button" class="mode-back" id="backFromDescubrir">
-          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver
-        </button>
+        <div class="music-subheader-row">
+          <button type="button" class="mode-back" id="backFromDescubrir">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver
+          </button>
+          <div class="proto-switcher" role="tablist" aria-label="Versiones de Descubrir">
+            <button type="button" class="proto-btn is-active" data-proto="v1" role="tab" aria-selected="true">V1</button>
+            <button type="button" class="proto-btn" data-proto="v2" role="tab" aria-selected="false">V2</button>
+            <button type="button" class="proto-btn" data-proto="v3" role="tab" aria-selected="false">V3</button>
+            <button type="button" class="proto-btn" data-proto="v4" role="tab" aria-selected="false">V4</button>
+            <button type="button" class="proto-btn" data-proto="v5" role="tab" aria-selected="false">V5</button>
+          </div>
+        </div>
         <h1>Descubrir</h1>
         <p>Deslizá el muro — la tapa centrada muestra los detalles, preview y link a Spotify.</p>
       </div>
-      <div id="discoverWall" class="discover-wall"></div>
+      <div id="discoverStage" class="discover-stage">
+        <div class="proto-pane" id="paneV1" data-proto-pane="v1"></div>
+        <div class="proto-pane" id="paneV2" data-proto-pane="v2" hidden></div>
+        <div class="proto-pane" id="paneV3" data-proto-pane="v3" hidden></div>
+        <div class="proto-pane" id="paneV4" data-proto-pane="v4" hidden></div>
+        <div class="proto-pane" id="paneV5" data-proto-pane="v5" hidden></div>
+      </div>
     </section>
 
     <!-- Modo EXPLORAR: buscador + categorías + álbumes -->
