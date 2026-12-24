@@ -52,16 +52,13 @@ ksy, disfruten de esta web ke me costo un huevo, descubran musica miren boludece
     </div>
     </section>
 
-    <!-- Sección "Última publicación" deshabilitada temporalmente (Supabase / social).
-         Para restaurarla, descomentar el bloque completo.
     <section class="posts-section posts-compact" aria-labelledby="posts-title">
       <div class="section-heading posts-heading">
         <p class="eyebrow">Última publicación</p>
         <h2 id="posts-title">Diario personal</h2>
       </div>
-      <div id="contenedor-posts" class="public-feed" aria-live="polite"></div>
+      <div id="publicEntries" class="public-feed" aria-live="polite"></div>
     </section>
-    -->
 
     <section class="posts-section posts-compact" aria-labelledby="social-cards-title">
       <div class="section-heading posts-heading">
@@ -123,76 +120,8 @@ ksy, disfruten de esta web ke me costo un huevo, descubran musica miren boludece
     <p>© 2026 TOMK.RAR — Desarrollado para GitHub Pages</p>
   </footer>
 
-  <!-- Feed de Supabase / "Última publicación" deshabilitado temporalmente.
-       Para restaurarlo, descomentar el bloque completo.
   <script src="supabase-config.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-      const container = document.getElementById('contenedor-posts');
-      if (!container) return;
-
-      container.textContent = 'Cargando publicaciones...';
-
-      const { data: posts, error } = await supabaseClient
-        .from('posts')
-        .select('id, tipo, titulo, contenido, imagen_url, created_at')
-        .order('created_at', { ascending: false })
-        .limit(1);
-
-      if (error) {
-        container.textContent = 'No se pudieron cargar las publicaciones.';
-        console.error('Error cargando posts:', error);
-        return;
-      }
-
-      container.replaceChildren();
-
-      if (!posts.length) {
-        container.textContent = 'Todavía no hay publicaciones.';
-        return;
-      }
-
-      posts.forEach((post) => {
-        const card = document.createElement('article');
-        card.className = 'public-entry';
-
-        const type = document.createElement('small');
-        type.className = 'post-type';
-        type.textContent = post.tipo || 'post';
-        card.appendChild(type);
-
-        const title = document.createElement('h2');
-        title.textContent = post.titulo || 'Sin título';
-        card.appendChild(title);
-
-        if (post.created_at) {
-          const date = document.createElement('time');
-          date.dateTime = post.created_at;
-          date.textContent = new Intl.DateTimeFormat('es-AR', {
-            dateStyle: 'medium'
-          }).format(new Date(post.created_at));
-          card.appendChild(date);
-        }
-
-        if (post.imagen_url) {
-          const image = document.createElement('img');
-          image.src = post.imagen_url;
-          image.alt = post.titulo || 'Imagen de la publicación';
-          image.loading = 'lazy';
-          card.appendChild(image);
-        }
-
-        if (post.contenido) {
-          const content = document.createElement('p');
-          content.textContent = post.contenido;
-          card.appendChild(content);
-        }
-
-        container.appendChild(card);
-      });
-    });
-  </script>
-  -->
+  <script src="public-feed.js"></script>
 
 </body>
 </html>

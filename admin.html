@@ -195,6 +195,230 @@
             flex-direction: column;
             gap: 10px;
         }
+
+        /* Pestañas del panel admin */
+        .admin-shell {
+            width: 100%;
+            max-width: 640px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .admin-shell .container {
+            margin: 0;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .admin-tab {
+            flex: 1;
+            min-width: 140px;
+            margin-top: 0;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 3px;
+            background: var(--card-bg);
+            color: #000;
+            cursor: pointer;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            box-shadow: 3px 3px 0 var(--border-color);
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        }
+
+        .admin-tab:hover {
+            transform: translate(-1px, -1px);
+        }
+
+        .admin-tab.is-active {
+            background: var(--accent-red);
+            color: #fff;
+        }
+
+        /* Selector de canciones */
+        .song-results {
+            margin-top: 6px;
+            display: grid;
+            gap: 6px;
+        }
+
+        .song-result {
+            width: 100%;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-color);
+            cursor: pointer;
+            font-family: monospace;
+            text-align: left;
+        }
+
+        .song-result:hover {
+            border-color: var(--accent-red);
+        }
+
+        .song-result-main {
+            min-width: 0;
+            display: grid;
+            gap: 2px;
+        }
+
+        .song-result-main strong {
+            overflow: hidden;
+            font-size: 0.85rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .song-result-main small {
+            color: #555;
+            font-size: 0.72rem;
+        }
+
+        .song-result-play {
+            flex: 0 0 auto;
+            color: var(--accent-red);
+            cursor: pointer;
+        }
+
+        .song-result-empty {
+            padding: 10px;
+            border: 2px dashed var(--border-color);
+            color: #555;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .song-selected {
+            margin-top: 8px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid var(--accent-red);
+            background: var(--bg-color);
+            font-size: 0.82rem;
+        }
+
+        .song-selected span {
+            min-width: 0;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .song-clear {
+            flex: 0 0 auto;
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--border-color);
+            background: #fff;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Listado de publicaciones */
+        .posts-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .posts-list-empty {
+            padding: 16px;
+            border: 2px dashed var(--border-color);
+            color: #555;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .admin-post-item {
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-color);
+        }
+
+        .admin-post-main {
+            min-width: 0;
+            display: grid;
+            gap: 3px;
+        }
+
+        .admin-post-main strong {
+            overflow: hidden;
+            font-size: 0.9rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .admin-post-main small {
+            color: #555;
+            font-size: 0.7rem;
+        }
+
+        .admin-post-tipo {
+            justify-self: start;
+            padding: 1px 6px;
+            border: 1px solid var(--border-color);
+            font-size: 0.62rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .admin-post-song {
+            color: var(--accent-red);
+            font-size: 0.72rem;
+        }
+
+        .admin-post-side {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-post-media {
+            padding: 2px 6px;
+            border: 1px solid var(--border-color);
+            font-size: 0.62rem;
+            text-transform: uppercase;
+        }
+
+        .admin-post-delete {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--border-color);
+            background: #fff;
+            color: var(--accent-red);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .admin-post-delete:hover {
+            background: var(--accent-red);
+            color: #fff;
+        }
+
+        @media (max-width: 520px) {
+            .admin-tab {
+                min-width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
@@ -208,8 +432,16 @@
         <div id="error-msg" class="error"></div>
     </div>
 
-    <!-- PANEL DE PUBLICACIÓN -->
-    <div id="admin-panel" class="container hidden">
+    <!-- PANEL DE ADMINISTRACIÓN (pestañas) -->
+    <div id="admin-shell" class="admin-shell hidden">
+        <div class="admin-tabs" role="tablist">
+            <button type="button" class="admin-tab is-active" data-tab="nuevo" role="tab">Nuevo contenido</button>
+            <button type="button" class="admin-tab" data-tab="csv" role="tab">Importar CSV</button>
+            <button type="button" class="admin-tab" data-tab="posts" role="tab">Publicaciones</button>
+        </div>
+
+    <!-- PANEL: NUEVO CONTENIDO -->
+    <div id="admin-panel" class="container">
         <h2>Nuevo Contenido</h2>
         <form id="post-form">
             <label for="tipo">Tipo de Contenido:</label>
@@ -231,6 +463,15 @@
 
             <label for="image-file">Subir Imagen desde tu computadora (Opcional):</label>
             <input type="file" id="image-file" accept="image/*">
+
+            <label for="video_url">URL de Video (Opcional — YouTube o .mp4):</label>
+            <input type="text" id="video_url" placeholder="https://...">
+
+            <label for="song-search">Canción de la biblioteca (Opcional):</label>
+            <input type="text" id="song-search" placeholder="Buscar por canción, artista o álbum..." autocomplete="off">
+            <div id="song-results" class="song-results"></div>
+            <div id="song-selected" class="song-selected hidden"></div>
+            <input type="hidden" id="song-data">
 
             <button type="submit">Publicar</button>
         </form>
@@ -257,6 +498,15 @@
         </div>
     </div>
 
+    <!-- PANEL: PUBLICACIONES EXISTENTES -->
+    <div id="posts-panel" class="container hidden">
+        <h2>Publicaciones</h2>
+        <p>Listado de entradas publicadas en el feed.</p>
+        <button type="button" id="refresh-posts" class="btn-secondary" style="width:auto; padding:10px 16px; margin-bottom:14px;">Actualizar lista</button>
+        <div id="posts-list" class="posts-list"><p class="posts-list-empty">Cargando…</p></div>
+    </div>
+    </div><!-- /admin-shell -->
+
     <script>
         const SUPABASE_URL = 'https://lklzrdnwbxjeofubqjaz.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_AxF6cFesZ9DCXYuNx687og_eoeDeFXk';
@@ -267,8 +517,7 @@
     const val = document.getElementById('codigo-input').value;
     if (val === '87492331') {
         document.getElementById('login-screen').classList.add('hidden');
-        document.getElementById('admin-panel').classList.remove('hidden');
-        document.getElementById('import-panel').classList.remove('hidden');
+        document.getElementById('admin-shell').classList.remove('hidden');
     } else {
         document.getElementById('error-msg').innerText = 'Código incorrecto.';
     }
@@ -311,13 +560,24 @@
                 imagen_url = publicUrlData.publicUrl;
             }
 
+            const videoUrl = document.getElementById('video_url').value.trim();
+            let song = null;
+            try { song = JSON.parse(document.getElementById('song-data').value || 'null'); } catch (e) { song = null; }
+
             const { data, error } = await supabaseClient
                 .from('posts')
-                .insert([{ 
-                    tipo: tipo, 
-                    titulo: titulo, 
-                    contenido: contenido, 
-                    imagen_url: imagen_url 
+                .insert([{
+                    tipo: tipo,
+                    titulo: titulo,
+                    contenido: contenido,
+                    imagen_url: imagen_url,
+                    video_url: videoUrl || null,
+                    media_type: videoUrl ? 'video' : (imagen_url ? 'image' : 'none'),
+                    cancion: song ? song.cancion : null,
+                    artista: song ? song.artista : null,
+                    album: song ? song.album : null,
+                    preview_url: song ? song.preview_url : null,
+                    spotify_url: song ? song.spotify_url : null
                 }]);
 
             if (error) {
@@ -328,6 +588,11 @@
                 statusMsg.style.color = 'green';
                 statusMsg.innerText = '¡Publicado con éxito!';
                 document.getElementById('post-form').reset();
+                document.getElementById('song-data').value = '';
+                const sel = document.getElementById('song-selected');
+                sel.classList.add('hidden');
+                sel.innerHTML = '';
+                document.getElementById('song-results').innerHTML = '';
             }
         });
     </script>
@@ -336,5 +601,6 @@
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
     <script src="music-categories.js"></script>
     <script src="csv-importer.js"></script>
+    <script src="admin-extra.js"></script>
 </body>
 </html>

@@ -31,11 +31,17 @@
   </header>
 
   <main class="section page-main">
-    <section class="ich-shell">
+
+    <!-- SOBRE MÍ -->
+    <section class="ich-shell" aria-labelledby="ich-about-title">
+      <div class="section-header">
+        <p class="eyebrow">ICH</p>
+        <h1 id="ich-about-title">Sobre mí</h1>
+      </div>
 
       <section class="ich-panel">
         <p class="eyebrow">Manifiesto</p>
-        <h1>¿Porke hice la web?</h1>
+        <h2>¿Porke hice la web?</h2>
         <p class="ich-text">
           No es solo escuchar música; es estar en una búsqueda constante, descubriendo artistas nuevos y guardando lo ke te transmite cada tema, más allá de tirar un simple "ke buen tema". Esta web nació para responder de una vez por todas a la pregunta q siempre me hacen: ¿Ke música escuchás?, si,"de todo", pero ke es "de todo"?? Acá tenés la respuesta, Un archivo de musica ke se actualiza cada dos semanas con canciones nuevas, listo para el k kiera chusmear, descubrir o recomendar algo piola. (Todas las recomiendo y pueden escuchar un fragmento con el botón de play. Ademas ke puden buscar)
         </p>
@@ -54,6 +60,16 @@
       </section>
 
     </section>
+
+    <!-- PUBLICACIONES (archivo completo del blog) -->
+    <section class="posts-section posts-compact" aria-labelledby="ich-posts-title">
+      <div class="section-heading posts-heading">
+        <p class="eyebrow">Archivo</p>
+        <h2 id="ich-posts-title">Publicaciones</h2>
+      </div>
+      <div id="ichPosts" class="public-feed" aria-live="polite"></div>
+    </section>
+
   </main>
 
   <footer><p>© 2026 Ich schon wieder</p></footer>
@@ -84,5 +100,8 @@
       setInterval(tick, 1000);
     })();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="public-feed.js"></script>
 </body>
 </html>

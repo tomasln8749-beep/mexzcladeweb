@@ -1669,3 +1669,73 @@ footer {
 .trivia-source:hover {
   color: var(--accent);
 }
+
+/* --- Posts: canción adjunta + video --- */
+.post-song {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 2px solid #343840;
+  border-radius: 3px;
+  background: #191b21;
+  color: #c1c5cc;
+  font-size: 0.78rem;
+}
+
+.post-song i.fa-music {
+  color: var(--accent);
+}
+
+.post-song span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-song-play,
+.post-song-spotify {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #343840;
+  border-radius: 3px;
+  background: #111318;
+  color: #f5f5f5;
+  cursor: pointer;
+  font-size: 0.75rem;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.post-song-play:hover,
+.post-song-spotify:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  transform: translate(-1px, -1px);
+}
+
+.post-song-play.is-playing {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.post-song-spotify {
+  color: #1db954;
+}
+
+.post-video {
+  width: 100%;
+  max-height: 480px;
+  margin-bottom: 12px;
+  display: block;
+  background: #000000;
+  border: 2px solid #343840;
+  border-radius: 3px;
+}

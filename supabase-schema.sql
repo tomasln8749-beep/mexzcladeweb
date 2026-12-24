@@ -135,3 +135,6 @@ create policy "Anyone can update tracks"
   on public.tracks for update
   using (true)
   with check (true);
+
+-- NOTA: la tabla `posts` (feed público + admin "Nuevo Contenido")
+-- tiene su propio script listo para ejecutar: posts-schema.sql
