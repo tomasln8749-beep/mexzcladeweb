@@ -80,9 +80,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function processData(data) {
     const albums = new Map();
     data.forEach((item) => {
-      const key = `${item.album.trim().toLowerCase()}---${item.artista.trim().toLowerCase()}`;
+      const key = `${String(item.album || '').trim().toLowerCase()}---${String(item.artista || '').trim().toLowerCase()}`;
       const track = {
-        titulo: item.cancion,
+        titulo: item.cancion || '',
         uriCancion: item.uriCancion,
         previewUrl: item.previewUrl,
         duracionMs: item.duracionMs,
@@ -586,9 +586,54 @@ document.addEventListener('DOMContentLoaded', () => {
     applyFilters();
   });
 
-  if (typeof cancionesData !== 'undefined') {
-    groupedAlbums = processData(cancionesData);
-  } else {
-    resultsCount.textContent = 'Error: no se encontró la colección musical.';
+  function supabaseRowToTrack(row) {
+    return {
+      artista: row.artista,
+      album: row.album,
+      cancion: row.cancion,
+      fecha: row.fecha || '',
+      portada: row.portada || '',
+      uri: row.uri || '',
+      uriCancion: row.uri_cancion,
+      uriAlbum: row.uri_album || '',
+      previewUrl: row.preview_url || '',
+      duracionMs: row.duracion_ms || 0,
+      numeroDisco: row.numero_disco || 1,
+      numeroPista: row.numero_pista || 0,
+      esExplicita: !!row.es_explicita,
+      popularidad: row.popularidad || 0,
+      isrc: row.isrc || '',
+      agregadoEn: row.agregado_en || '',
+      categoria: row.categoria || 'Otros / Variados'
+    };
   }
+
+  async function loadTracksFromSupabase() {
+    try {
+      if (typeof supabaseClient === 'undefined') return null;
+      const { data, error } = await supabaseClient
+        .from('tracks')
+        .select('*')
+        .order('agregado_en', { ascending: false })
+        .limit(10000);
+      if (error || !data || !data.length) return null;
+      return data.map(supabaseRowToTrack);
+    } catch (error) {
+      console.warn('Supabase no disponible, usando data.js:', error);
+      return null;
+    }
+  }
+
+  async function initMusic() {
+    const remoteTracks = await loadTracksFromSupabase();
+    const source = remoteTracks || (typeof cancionesData !== 'undefined' ? cancionesData : null);
+    if (source) {
+      groupedAlbums = processData(source);
+      if (explorarInitialized) applyFilters();
+    } else {
+      resultsCount.textContent = 'Error: no se encontró la colección musical.';
+    }
+  }
+
+  initMusic();
 });

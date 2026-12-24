@@ -69,6 +69,13 @@ body {
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+}
+
+.logo:hover {
+  opacity: 0.72;
 }
 
 .logo span,
