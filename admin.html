@@ -16,6 +16,10 @@
             --accent-red: #d9381e;
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background-color: var(--bg-color);
             color: #000;
@@ -23,9 +27,11 @@
             margin: 0;
             padding: 20px;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
+            gap: 24px;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
         .container {
@@ -35,7 +41,6 @@
             border: 3px solid var(--border-color);
             padding: 25px;
             box-shadow: 6px 6px 0px var(--border-color);
-            box-sizing: border-box;
         }
 
         h2 {
