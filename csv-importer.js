@@ -136,6 +136,37 @@
     el.style.color = isError ? '#ff6b5e' : '#9be29b';
   }
 
+  function describeSupabaseError(error) {
+    const raw = error && (error.message || String(error));
+    const code = error && (error.code || (error.details ? '' : ''));
+    const haystack = `${raw} ${code} ${error && error.details ? error.details : ''}`.toLowerCase();
+
+    // TypeError: Failed to fetch = fallo de red/CORS, no un error de Supabase
+    if (error instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(raw || '')) {
+      return 'No se pudo conectar con Supabase (error de red). Posibles causas: bloqueador de anuncios/privacidad, firewall, o el proyecto Supabase en pausa. '
+        + 'Se generó data.js de respaldo: usá el botón "Descargar data.js".';
+    }
+    if (/does not exist|pgrst205|42p01|schema cache|could not find the table/i.test(haystack)) {
+      return 'La tabla "tracks" no existe en Supabase. Ejecutá el archivo tracks-schema.sql en el SQL Editor de Supabase y volvé a intentar.';
+    }
+    if (/row-level security|permission denied|42501/i.test(haystack)) {
+      return 'Supabase rechazó la operación por permisos (RLS). Revisá las políticas de la tabla "tracks" en tracks-schema.sql.';
+    }
+    if (/jwt|401|403|invalid api key|apikey/i.test(haystack)) {
+      return 'La API key de Supabase fue rechazada. Verificá SUPABASE_URL y SUPABASE_KEY en admin.html.';
+    }
+    return 'Error de Supabase: ' + (raw || 'desconocido');
+  }
+
+  // Preflight: verifica que la tabla exista y sea accesible antes de subir lotes
+  async function checkSupabaseConnection() {
+    const { error } = await supabaseClient
+      .from('tracks')
+      .select('uri_cancion')
+      .limit(1);
+    if (error) throw error;
+  }
+
   function setProgress(percent) {
     const el = document.getElementById(PROGRESS_ID);
     if (el) el.style.width = `${Math.max(0, Math.min(100, percent))}%`;
@@ -288,6 +319,9 @@
       downloadBtn.disabled = true;
       setProgress(2);
       try {
+        setStatus('Verificando conexión con Supabase…');
+        await checkSupabaseConnection();
+
         setStatus('Consultando canciones existentes en Supabase…');
         const existingUris = await fetchExistingUris();
         const newTracks = parsedTracks.filter((t) => !existingUris.has(t.uriCancion));
@@ -312,8 +346,14 @@
         parsedTracks = [];
         if (fileNameEl) fileNameEl.textContent = 'Archivo procesado';
       } catch (error) {
-        console.error('Error importando CSV:', error);
-        setStatus('Error al sincronizar con Supabase: ' + (error && error.message ? error.message : error), true);
+        console.error('Error importando CSV:', {
+          name: error && error.name,
+          message: error && error.message,
+          code: error && error.code,
+          details: error && error.details,
+          hint: error && error.hint
+        });
+        setStatus(describeSupabaseError(error) + ' También podés usar "Descargar data.js" para el respaldo.', true);
       } finally {
         processBtn.disabled = false;
         downloadBtn.disabled = false;
