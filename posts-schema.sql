@@ -92,3 +92,6 @@ create policy "Anyone can update media"
   on storage.objects for update to anon
   using (bucket_id = 'media')
   with check (bucket_id = 'media');
+
+-- Avisar a PostgREST que recargue el schema (necesario tras crear columnas/tablas)
+select pg_notify('pgrst', 'reload schema');
