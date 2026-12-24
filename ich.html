@@ -32,9 +32,14 @@
 
   <main class="section page-main">
 
+    <div class="page-tabs" role="tablist" aria-label="Secciones de ICH">
+      <button type="button" class="page-tab is-active" data-ich-tab="about" role="tab">Sobre mí</button>
+      <button type="button" class="page-tab" data-ich-tab="posts" role="tab">Publicaciones</button>
+    </div>
+
     <!-- SOBRE MÍ -->
-    <section class="ich-shell" aria-labelledby="ich-about-title">
-      <div class="section-header">
+    <section class="ich-shell" id="ich-about-panel" aria-labelledby="ich-about-title">
+      <div class="section-header ich-header-card">
         <p class="eyebrow">ICH</p>
         <h1 id="ich-about-title">Sobre mí</h1>
       </div>
@@ -42,9 +47,12 @@
       <section class="ich-panel">
         <p class="eyebrow">Manifiesto</p>
         <h2>¿Porke hice la web?</h2>
-        <p class="ich-text">
-          No es solo escuchar música; es estar en una búsqueda constante, descubriendo artistas nuevos y guardando lo ke te transmite cada tema, más allá de tirar un simple "ke buen tema". Esta web nació para responder de una vez por todas a la pregunta q siempre me hacen: ¿Ke música escuchás?, si,"de todo", pero ke es "de todo"?? Acá tenés la respuesta, Un archivo de musica ke se actualiza cada dos semanas con canciones nuevas, listo para el k kiera chusmear, descubrir o recomendar algo piola. (Todas las recomiendo y pueden escuchar un fragmento con el botón de play. Ademas ke puden buscar)
-        </p>
+        <div id="manifesto-body" hidden>
+          <p class="ich-text">
+            No es solo escuchar música; es estar en una búsqueda constante, descubriendo artistas nuevos y guardando lo ke te transmite cada tema, más allá de tirar un simple "ke buen tema". Esta web nació para responder de una vez por todas a la pregunta q siempre me hacen: ¿Ke música escuchás?, si,"de todo", pero ke es "de todo"?? Acá tenés la respuesta, Un archivo de musica ke se actualiza cada dos semanas con canciones nuevas, listo para el k kiera chusmear, descubrir o recomendar algo piola. (Todas las recomiendo y pueden escuchar un fragmento con el botón de play. Ademas ke puden buscar)
+          </p>
+        </div>
+        <button type="button" class="manifesto-toggle" id="manifesto-toggle" aria-expanded="false">Ver manifiesto</button>
       </section>
 
       <section class="ich-panel">
@@ -62,7 +70,7 @@
     </section>
 
     <!-- PUBLICACIONES (archivo completo del blog) -->
-    <section class="posts-section posts-compact" aria-labelledby="ich-posts-title">
+    <section class="posts-section posts-compact" id="ich-posts-panel" aria-labelledby="ich-posts-title" hidden>
       <div class="section-heading posts-heading">
         <p class="eyebrow">Archivo</p>
         <h2 id="ich-posts-title">Publicaciones</h2>
@@ -98,6 +106,30 @@
 
       tick();
       setInterval(tick, 1000);
+    })();
+
+    // Pestañas Sobre mí / Publicaciones
+    (function () {
+      const aboutPanel = document.getElementById('ich-about-panel');
+      const postsPanel = document.getElementById('ich-posts-panel');
+      document.querySelectorAll('.page-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const showPosts = btn.dataset.ichTab === 'posts';
+          document.querySelectorAll('.page-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
+          aboutPanel.hidden = showPosts;
+          postsPanel.hidden = !showPosts;
+        });
+      });
+
+      // Manifiesto colapsable
+      const toggle = document.getElementById('manifesto-toggle');
+      const body = document.getElementById('manifesto-body');
+      toggle.addEventListener('click', () => {
+        const expanded = body.hidden;
+        body.hidden = !expanded;
+        toggle.textContent = expanded ? 'Ocultar manifiesto' : 'Ver manifiesto';
+        toggle.setAttribute('aria-expanded', String(expanded));
+      });
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

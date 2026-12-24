@@ -1739,3 +1739,71 @@ footer {
   border: 2px solid #343840;
   border-radius: 3px;
 }
+
+/* --- ICH: pestañas + legibilidad --- */
+.page-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.page-tab {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 2px solid #343840;
+  border-radius: 3px;
+  background: #111318;
+  color: #f5f5f5;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 #050505;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.page-tab:hover {
+  border-color: var(--accent);
+  transform: translate(-1px, -1px);
+}
+
+.page-tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.ich-header-card {
+  background: rgba(17, 19, 24, 0.96);
+  border: 2px solid #343840;
+  border-radius: 4px;
+  box-shadow: var(--shadow);
+  padding: 20px 16px;
+}
+
+.manifesto-toggle {
+  margin-top: 12px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid #343840;
+  border-radius: 3px;
+  background: #111318;
+  color: #f5f5f5;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.manifesto-toggle:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  transform: translate(-1px, -1px);
+}

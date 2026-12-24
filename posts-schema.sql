@@ -23,20 +23,15 @@ alter table public.posts add column if not exists album text;
 alter table public.posts add column if not exists preview_url text;
 alter table public.posts add column if not exists spotify_url text;
 
--- Video futuro: media_type define cómo se renderiza el adjunto.
+-- Video/audio futuro: media_type define cómo se renderiza el adjunto.
 alter table public.posts add column if not exists media_type text not null default 'none';
+alter table public.posts add column if not exists media_url text;
 alter table public.posts add column if not exists video_url text;
 
-do $$
-begin
-  if not exists (
-    select 1 from pg_constraint where conname = 'posts_media_type_check'
-  ) then
-    alter table public.posts
-      add constraint posts_media_type_check
-      check (media_type in ('none', 'image', 'video'));
-  end if;
-end $$;
+drop constraint if exists posts_media_type_check;
+alter table public.posts
+  add constraint posts_media_type_check
+  check (media_type in ('none', 'image', 'video', 'audio_snippet'));
 
 create index if not exists posts_created_at_idx
   on public.posts (created_at desc);
